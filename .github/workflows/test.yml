@@ -1,0 +1,25 @@
+name: IFC checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m pip check
+      - run: python -m unittest -v
+      - run: ifc-loss examples/before.ifc examples/before.ifc --rules examples/rules.json --out pass
+      - run: |
+          rc=0
+          ifc-loss examples/before.ifc examples/after.ifc --rules examples/rules.json --out fail || rc=$?
+          test "$rc" = 1
