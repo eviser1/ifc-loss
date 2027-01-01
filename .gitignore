@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+build/
+*.egg-info/
+*.ifc
+!examples/before.ifc
+!examples/after.ifc
+report.*
+.env*
